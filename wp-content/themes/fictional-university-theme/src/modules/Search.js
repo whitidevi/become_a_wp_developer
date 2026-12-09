@@ -10,8 +10,10 @@ class Search {
 	this.openButton = $(".js-search-trigger");
 	this.closeButton = $(".search-overlay__close");
 	this.searchOverlay = $(".search-overlay");
+	this.searchField = $("#search-term");
 	this.events();
 	this.isOverlayOpen = false;
+	this.typingTimer;
     }
 
     // 2. event
@@ -21,9 +23,17 @@ class Search {
 		this.closeOverlay();
 	});
 	$(document).on("keydown", this.keyPressDispatcher.bind(this));
+ 	this.searchField.on("keydown", this.typingLogic.bind(this));
+	//this.searchField.on("input", this.typingLogic.bind(this));
     }
 
     // 3. method (functions, actions, ...)
+    typingLogic () { 
+	clearTimeout(this.typingTimer);
+	this.typingTimer = setTimeout(function () {console.log("search field value has changed");}, 2000);
+	//this.typingTimer = setTimeout(() => {console.log("search field value has changed");}, 2000);
+    }
+
     keyPressDispatcher(e) {
 	if (e.keyCode == 83 && !this.isOverlayOpen) {
 		this.openOverlay();
