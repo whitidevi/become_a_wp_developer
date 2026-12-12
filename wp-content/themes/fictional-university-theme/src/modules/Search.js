@@ -33,8 +33,8 @@ class Search {
     // 3. method (functions, actions, ...)
     typingLogic () { 
 	if (this.searchField.val() != this.previousValue) {
+		clearTimeout(this.typingTimer);
 		if (this.searchField.val()) {
-			clearTimeout(this.typingTimer);
 			if (!this.isSpinnerVisible) {
 				this.resultsDiv.html('<div class="spinner-loader"></div>');
 				this.isSpinnerVisible = true;
@@ -47,15 +47,22 @@ class Search {
 			this.resultsDiv.html('');
 			this.isSpinnerVisible = false;
 		}
-		
 	}
 	this.previousValue = this.searchField.val();
     }
 
-    getResults() {
-	this.resultsDiv.html('Imagine real search results here...');
-	this.isSpinnerVisible = false;
-    } 
+	getResults() {
+		$.getJSON(universityData.root_url + "/wp-json/wp/v2/posts?per_page=100&search=" + this.searchField.val(), posts => {
+			this.resultsDiv.html(`
+				<h2 class="search-overlay__section-title">General Information</h2>
+				${posts.length ? '<ul class="link-list min-list">' : '<p>No general information matches that search</p>'}
+					${posts.map(item => `<li><a href="${item.link}">${item.title.rendered}</a></li>`).join('')}
+				${posts.length ? '</ul>' : ''}
+				`);
+		});
+		this.isSpinnerVisible = false;
+		//$.getJSON("http://wordpress.local/wp-json/wp/v2/posts?per_page=100&search=" + this.searchField.val(), function (posts) {}.bind(this));
+	} 
 
     keyPressDispatcher(e) {
 	if (e.keyCode == 83 && !this.isOverlayOpen && !$('input, textarea').is(':focus')) {
