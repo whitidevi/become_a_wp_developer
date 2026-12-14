@@ -1,5 +1,14 @@
 <?php
 
+function university_custom_rest() {
+	//register_rest_field(thePostTypeYouWantToCustomize, yourNewFieldName, theArrayThatDescribesHowWeWantToManageThisField);
+	register_rest_field('post', 'authorName', array(
+		'get_callback' => function() {return get_the_author();} // The anonymous function.
+	));
+}
+
+add_action('rest_api_init', 'university_custom_rest');
+
 function pageBanner($args = NULL) {
 
   if (!$args['title']) {
