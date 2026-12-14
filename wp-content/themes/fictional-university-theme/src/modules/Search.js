@@ -40,7 +40,7 @@ class Search {
 				this.resultsDiv.html('<div class="spinner-loader"></div>');
 				this.isSpinnerVisible = true;
 			}
-			this.typingTimer = setTimeout(this.getResults.bind(this), 1000);
+			this.typingTimer = setTimeout(this.getResults.bind(this), 750);
 			//this.typingTimer = setTimeout(()=> { this.getResults(); }, 1000);
 			//this.typingTimer = setTimeout(function () { this.getResults(); }.bind(this), 1000);
 		}
@@ -53,19 +53,19 @@ class Search {
     }
 
 	getResults() {
-		$.getJSON(universityData.root_url + "/wp-json/wp/v2/posts?per_page=100&search=" + this.searchField.val(), posts => {
-			$.getJSON(universityData.root_url + "/wp-json/wp/v2/pages?per_page=100&search=" + this.searchField.val(), pages => {
-				var combinedResults = posts.concat(pages);
-				this.resultsDiv.html(`
-					<h2 class="search-overlay__section-title">General Information</h2>
-					${combinedResults.length ? '<ul class="link-list min-list">' : '<p>No general information matches that search</p>'}
-						${combinedResults.map(item => `<li><a href="${item.link}">${item.title.rendered}</a></li>`).join('')}
-					${combinedResults.length ? '</ul>' : ''}
-					`);
-			});
-		});
+		$.when(
+			$.getJSON(universityData.root_url + "/wp-json/wp/v2/posts?per_page=100&search=" + this.searchField.val()),
+			$.getJSON(universityData.root_url + "/wp-json/wp/v2/pages?per_page=100&search=" + this.searchField.val())
+		).then((posts,pages) => {
+			var combinedResults = posts[0].concat(pages[0]);
+			this.resultsDiv.html(`
+				<h2 class="search-overlay__section-title">General Information</h2>
+				${combinedResults.length ? '<ul class="link-list min-list">' : '<p>No general information matches that search</p>'}
+					${combinedResults.map(item => `<li><a href="${item.link}">${item.title.rendered}</a></li>`).join('')}
+				${combinedResults.length ? '</ul>' : ''}
+			`);
+		}, () => this.resultsDiv.html('<p>Unexpected error; please try again.</p>'));
 		this.isSpinnerVisible = false;
-		//$.getJSON("http://wordpress.local/wp-json/wp/v2/posts?per_page=100&search=" + this.searchField.val(), function (posts) {}.bind(this));
 	} 
 
     keyPressDispatcher(e) {
